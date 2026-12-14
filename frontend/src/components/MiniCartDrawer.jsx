@@ -81,14 +81,16 @@ export default function MiniCartDrawer() {
     (sum, i) => sum + Number(i.selling_price || 0) * Number(i.quantity_kg || 0),
     0
   );
-  const subtotal = quote ? Number(quote.subtotal || 0) : fallbackSubtotal;
-  const discountAmount = quote ? Number(quote.discount_amount || 0) : 0;
-  const deliveryCharge = quote
+  const quoteMatchesCart =
+    Boolean(quote) && Math.abs(Number(quote.subtotal || 0) - fallbackSubtotal) < 0.01;
+  const subtotal = fallbackSubtotal;
+  const discountAmount = quoteMatchesCart ? Number(quote.discount_amount || 0) : 0;
+  const deliveryCharge = quoteMatchesCart
     ? Number(quote.delivery_charge || 0)
     : subtotal >= 500 || subtotal === 0
     ? 0
     : 30;
-  const finalPayable = quote
+  const finalPayable = quoteMatchesCart
     ? Number(quote.total_amount || 0)
     : Math.max(0, subtotal - discountAmount + deliveryCharge);
 
