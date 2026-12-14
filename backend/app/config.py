@@ -4,6 +4,7 @@ from typing import List
 
 class Settings(BaseSettings):
     DATABASE_URL: str = "mysql+pymysql://root:@localhost:3306/farm_to_home"
+    DB_SSL_CA: str = ""
     SECRET_KEY: str = "farm-to-home-demo-secret-key-change-in-production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440

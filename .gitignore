@@ -14,6 +14,7 @@ venv/
 *.log
 *.db
 *.sqlite*
+*.pem
 
 # Node / Frontend
 node_modules/

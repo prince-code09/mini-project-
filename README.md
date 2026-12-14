@@ -1,145 +1,219 @@
-# Farm to Home — Full-Stack Agricultural Marketplace
+# Farm To Home
 
-A complete B.Tech college mini-project implementing a full-stack agricultural marketplace connecting local farmers (via phone-coordinated procurement) to B2C households and B2B kirana/restaurant shops, with warehouse inventory management, automatic bulk discounts, simulated payments, hyperlocal delivery tracking, and Mandi Price Intelligence.
-
----
-
-## Tech Stack
-
-- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router, Lucide React, Recharts
-- **Backend:** Python 3.12, FastAPI, SQLAlchemy, Pydantic, JWT (`python-jose`), `passlib` (`bcrypt`)
-- **Database:** MySQL 8.0 (`pymysql`)
+An online agricultural marketplace connecting farmers and customers through direct produce procurement, organized category storefronts, multi-warehouse inventory management, and mandi price intelligence.
 
 ---
 
-## Project Structure
+## About the Project
+
+**Farm To Home** is a full-stack agricultural marketplace platform built to streamline the supply chain between farmers and household customers. Farm produce is procured directly from farmers, graded for quality, stored across regional warehouses, and made available to customers through an intuitive web storefront.
+
+---
+
+## Project Overview
+
+The platform is structured around two dedicated portals backed by a unified REST API and MySQL database:
+
+- **Customer Portal:** Provides category-organized browsing for fresh vegetables, wheat and grains, and pulses and dals, along with account-isolated shopping carts, quantity-based coupon discounts, checkout, payment submission, and order lifecycle tracking.
+- **Admin Portal:** Equips administrators with operational tools to manage farmer records, procurement and quality grading, product catalogs, warehouses, stock transfers, customer orders, coupons, payment verification, mandi price intelligence, pricing, users, and analytics reports.
+
+---
+
+## Key Features
+
+- **Organized Agricultural Catalog:** Dedicated sections for **Fresh Vegetables**, **Wheat & Grains**, and **Pulses & Dals** with real product photography, per-kilogram pricing, and live stock availability.
+- **Search, Filtering & Sorting:** Real-time product search, category filtering, price sorting, and individual product detail pages.
+- **Account-Isolated Shopping Cart & Slide-In Mini-Cart:** Persistent, per-customer cart synchronized with the backend database, including a responsive slide-in mini-cart drawer.
+- **Automatic & Selectable Quantity Coupons:** Backend-validated coupon eligibility and discount calculations based on cart quantities.
+- **Delivery & Warehouse Pickup:** Configurable delivery fees, free-delivery thresholds, saved delivery addresses, and warehouse pickup selection.
+- **Multiple Payment Options:** Checkout support for UPI QR, Debit Card, Credit Card, and Net Banking payment flows with admin payment verification.
+- **Role-Based Access Control:** Protected routes and server-side JWT authorization separating customer and administrative portals.
+- **Mandi Price Intelligence:** Integration with external mandi rate APIs (including quintal-to-kilogram conversion) for comparing market rates and managing selling prices.
+
+---
+
+## Customer Portal
+
+- **Home & Marketplace (`/`, `/shop`):** Category-wise product showcase, search bar, category filters, and price sorting.
+- **Product Details (`/product/:id`):** Detailed view with stock status, pricing, and quantity selection.
+- **Slide-In Mini-Cart & Full Cart (`/cart`):** Instant quantity updates, item removal, eligible coupon selection, delivery option selection, and checkout.
+- **Order History (`/orders`):** Real-time order and payment status tracking, eligible order cancellation, and customer-side history management.
+- **Customer Profile (`/profile`):** Account details and saved delivery addresses.
+
+---
+
+## Admin Portal
+
+- **Dashboard (`/admin/dashboard`):** Consolidated overview of sales, orders, inventory health, and warehouse metrics.
+- **Farmers & Procurement:** Farmer directory, procurement logging, quality grading (Grade A, Grade B, Rejected), and payable tracking.
+- **Catalog & Categories:** Create, edit, and manage products, images, availability, and categories.
+- **Warehouses & Inventory:** Multi-warehouse stock tracking, stock adjustments, low-stock indicators, and inter-warehouse stock transfers.
+- **Orders & Payments:** Order status management and manual verification of submitted customer payments.
+- **Coupons & Delivery Settings:** Configure quantity-based coupons, delivery charges, and free-delivery thresholds.
+- **Mandi Price Intelligence & Pricing Management:** Fetch mandi prices, compare with catalog prices, and update selling prices.
+- **Analysis & Reports / User Management:** Sales, procurement, and inventory analytics charts along with role-based staff management.
+
+---
+
+## Technology Stack
+
+### Frontend
+- **React 19**
+- **Vite 6**
+- **Tailwind CSS 4**
+- **React Router 7**
+- **Lucide React** (icons)
+- **Recharts** (analytics charts)
+
+### Backend
+- **Python**
+- **FastAPI** & **Uvicorn**
+- **SQLAlchemy** (ORM) & **PyMySQL**
+- **Pydantic** & **Pydantic Settings**
+- **Python-JOSE** (JWT) & **Passlib / Bcrypt** (password hashing)
+- **HTTPX** (external API client)
+
+### Database
+- **MySQL 8.0**
+
+---
+
+## Project Folder Structure
 
 ```text
 farm-to-home/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py              # FastAPI app, CORS, router registration, DB init + seed
-│   │   ├── config.py            # Environment settings
-│   │   ├── database.py          # SQLAlchemy engine & session
-│   │   ├── models.py            # Normalized MySQL tables
-│   │   ├── schemas.py           # Pydantic request/response schemas
-│   │   ├── auth.py              # JWT & role-based authorization
-│   │   ├── seed.py              # Initial demo data & Lucknow sample prices
-│   │   ├── routers/             # Modular REST API routers
-│   │   └── services/            # Discount, inventory, payment, mandi services
-│   ├── .env.example
-│   └── requirements.txt
+│   │   ├── routers/          # REST API endpoints (auth, products, cart, orders, payments, mandi, admin)
+│   │   ├── services/         # Business logic (discounts, inventory routing, mandi rates, payments)
+│   │   ├── auth.py           # JWT & password hashing utilities
+│   │   ├── config.py         # Application settings loaded from environment variables
+│   │   ├── database.py       # SQLAlchemy engine & MySQL session management
+│   │   ├── main.py           # FastAPI entry point & CORS configuration
+│   │   ├── models.py         # SQLAlchemy database models
+│   │   ├── schemas.py        # Pydantic request/response schemas
+│   │   └── seed.py           # Initial catalog and reference data seeding
+│   ├── .env.example          # Backend environment variable template
+│   └── requirements.txt      # Python dependencies
 ├── frontend/
-│   ├── public/images/           # Local hero & product photography
+│   ├── public/
+│   │   ├── images/           # Product photography and static assets
+│   │   ├── robots.txt        # Search engine crawler directives
+│   │   └── sitemap.xml       # Public route sitemap
 │   ├── src/
-│   │   ├── api/client.js        # Fetch wrapper with Bearer token
-│   │   ├── context/             # AuthContext, CartContext, ToastContext
-│   │   ├── components/          # Navbar, Footer, ProductCard, Modal
-│   │   └── pages/               # Home, Shop, Cart/Checkout, Orders, Delivery, Admin
-│   └── package.json
+│   │   ├── api/              # Fetch API client wrapper
+│   │   ├── components/       # Reusable UI components (Navbar, ProductCard, MiniCartDrawer, Modal, Footer)
+│   │   ├── context/          # React contexts (Auth, Cart, Toast)
+│   │   ├── hooks/            # Custom hooks (SEO metadata)
+│   │   └── pages/            # Customer pages and Admin Portal modules (`pages/admin/`)
+│   ├── .env.example          # Frontend environment variable template
+│   ├── package.json          # Frontend dependencies and scripts
+│   ├── vercel.json           # SPA rewrite configuration
+│   └── vite.config.js        # Vite & local API proxy configuration
 ├── .gitignore
+├── render.yaml               # Backend deployment specification
 └── README.md
 ```
 
 ---
 
-## Demo Credentials (Prototype Authentication)
+## Installation and Setup Instructions
 
-> **Note:** This project uses **demo authentication** for college prototype evaluation. Any syntactically valid `@gmail.com` address can register as a Customer, B2B Shop, or Delivery Partner (public registration never grants Admin access).
+### Prerequisites
+- **Node.js** (v18 or higher) and **npm**
+- **Python** (v3.10 or higher)
+- **MySQL Server** (v8.0 or higher)
 
-| Role | Email | Password | Portal |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `admin@gmail.com` | `Admin@123` | `/admin` |
-| **Customer (B2C)** | `customer@gmail.com` | `Customer@123` | `/shop`, `/orders` |
-| **B2B Shop** | `b2bshop@gmail.com` | `B2BShop@123` | `/shop`, `/orders` |
-
----
-
-## Replacing the UPI QR Image
-
-To display your own UPI QR image in the simulated payment modal:
-1. Save your QR image as `upi-qr.png` inside:
-   `farm-to-home/frontend/public/images/qr/upi-qr.png`
-2. Until that file is added, the checkout modal displays a `"QR Image Will Be Added"` placeholder.
-3. **Note:** In this college prototype, the QR image is display-only and does not automatically verify bank transactions.
-
----
-
-## Setup & Running Locally
-
-### 1. MySQL Database
-Ensure MySQL 8.0 is running on `localhost:3306` and create the database:
+### 1. Create the MySQL Database
 ```sql
-CREATE DATABASE IF NOT EXISTS farm_to_home CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE farm_to_home;
 ```
 
-### 2. Backend (FastAPI)
+### 2. Backend Installation
 ```bash
-cd farm-to-home/backend
-cp .env.example .env   # Update DATABASE_URL if your MySQL root has a password
+cd backend
 python -m venv .venv
-.venv\Scripts\activate # On Windows
+```
+
+Activate the virtual environment:
+- **Windows (PowerShell):**
+  ```powershell
+  .\.venv\Scripts\Activate.ps1
+  ```
+- **macOS / Linux:**
+  ```bash
+  source .venv/bin/activate
+  ```
+
+Install Python dependencies:
+```bash
 pip install -r requirements.txt
+```
+
+### 3. Frontend Installation
+```bash
+cd frontend
+npm install
+```
+
+---
+
+## Environment Variables Setup
+
+Configure environment variables using the provided `.env.example` files. Do not commit `.env` files or secrets to version control.
+
+### Backend (`backend/.env`)
+Copy `backend/.env.example` to `backend/.env` and set the values for your environment:
+
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` | MySQL SQLAlchemy connection string (e.g., `mysql+pymysql://<user>:<host_port>/farm_to_home`) |
+| `SECRET_KEY` | Cryptographic secret key used to sign JWT access tokens |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | JWT expiration time in minutes |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated list of allowed production frontend origins |
+| `FRONTEND_ORIGINS` | Comma-separated list of local frontend origins |
+| `MANDI_PROVIDER` | Mandi price data provider identifier |
+| `MANDI_API_KEY` | API key for external mandi price intelligence (optional) |
+| `MANDI_API_BASE_URL` | Base URL for the mandi price API |
+
+### Frontend (`frontend/.env`)
+Copy `frontend/.env.example` to `frontend/.env` when connecting to a separate hosted backend:
+
+| Variable | Description |
+| --- | --- |
+| `VITE_API_BASE_URL` | Deployed backend base URL without a trailing slash (omit in local development to use the Vite proxy) |
+
+---
+
+## Running Frontend and Backend Locally
+
+### 1. Start the Backend Server
+From the `backend/` directory (with the virtual environment activated):
+```bash
 uvicorn app.main:app --reload --port 8001
 ```
-- Swagger API Docs: `http://127.0.0.1:8001/docs`
+- Backend API: `http://127.0.0.1:8001`
+- Swagger API Documentation: `http://127.0.0.1:8001/docs`
 
-### 3. Frontend (React + Vite)
+### 2. Start the Frontend Development Server
+From the `frontend/` directory:
 ```bash
-cd farm-to-home/frontend
-npm install
 npm run dev
 ```
-- App URL: `http://localhost:5173`
+- Frontend Application: `http://localhost:5173` (configured in `vite.config.js` to proxy `/api` and `/uploads` requests to `http://127.0.0.1:8001`)
+
+### 3. Production Frontend Build
+```bash
+cd frontend
+npm run build
+```
 
 ---
 
-## Deployment Guide (GitHub + Persistent MySQL + Render + Vercel)
+## Future Scope
 
-### 1. Upload to GitHub (Manual)
-Verify `.env` and `.mysql_data/` are ignored by `.gitignore`, then initialize and push from `farm-to-home/`:
-```bash
-git init
-git add .
-git commit -m "Farm to Home full-stack marketplace"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<your-repo>.git
-git push -u origin main
-```
-
-### 2. Persistent Hosted MySQL Database
-Create a managed MySQL 8.0 database (e.g., **Aiven for MySQL**, **Railway MySQL**, or **TiDB Cloud**) and copy its connection string in SQLAlchemy format:
-```text
-mysql+pymysql://<user>:<password>@<host>:<port>/farm_to_home
-```
-
-### 3. Backend Deployment on Render
-1. In Render, click **New + → Web Service** (or use `render.yaml` Blueprint).
-2. Connect your GitHub repository and set **Root Directory** to `backend`.
-3. **Build Command:** `pip install -r requirements.txt`
-4. **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-5. **Health Check Path:** `/api/health`
-6. Set Environment Variables in Render:
-   - `DATABASE_URL` = your persistent MySQL URL
-   - `SECRET_KEY` = strong random secret
-   - `CORS_ALLOWED_ORIGINS` = `https://<your-vercel-app>.vercel.app`
-   - `MANDI_PROVIDER` = `mandibhavaajka`
-   - `MANDI_API_KEY` = your MandiBhavAajKa API key
-   - `MANDI_API_BASE_URL` = `https://mandibhavaajka.com/api/v1`
-
-### 4. Frontend Deployment on Vercel
-1. In Vercel, click **Add New → Project** and import the same GitHub repository.
-2. Set **Root Directory** to `frontend` (`vercel.json` is already configured for SPA rewrites).
-3. Add Environment Variable:
-   - `VITE_API_BASE_URL` = `https://<your-render-service>.onrender.com`
-4. Deploy and verify `https://<your-vercel-app>.vercel.app` connects to Render `/api/health`.
-
-- **Unified B2C & B2B Marketplace:** 22 seeded products (15 vegetables + 7 grains & pulses) with category filtering, search, price sorting, and minimum ₹150 B2C order enforcement.
-- **Automatic Bulk Discounts:** Backend-validated quantity tiers (default 20 kg → 5%, 30 kg → 8%, 50 kg → 12%), editable in Admin.
-- **Farmer Procurement & Quality Grading:** Admin logs phone-coordinated procurements with Grade A, Grade B, and Rejected quantities, pickup charges, and farmer payment status.
-- **Warehouse & Inventory Management:** Multi-hub stock tracking (`LKO-GOMTI`, `LKO-ALAM`), nearest-warehouse fulfillment, stock reservation on order confirmation, release on cancellation/failure, and inter-warehouse transfers.
-- **Completely Simulated Payment System:** 4 demo methods (UPI QR Payment, Debit Card Demo, Credit Card Demo, Net Banking Demo) with no external payment gateway APIs or keys. Card numbers and CVVs are never stored.
-- **Delivery Option (Prototype UI Only):** Checkout lets customers choose `Standard Delivery (Demo)` or `Warehouse Pickup`, and Admin configures delivery charges in Delivery Settings. Physical delivery dispatch and live GPS tracking are not operational.
-- **SEO & Performance:** Per-route meta tags, Open Graph, `Product` & `Organization` JSON-LD, `robots.txt`, `sitemap.xml`, route-based `React.lazy()` code splitting, and compressed local product imagery.
-- **Mandi Price Intelligence:** AGMARKNET (`data.gov.in`) integration interface with environment-variable API key support and clearly labelled sample fallback data.
-- **Analysis & Reports:** Recharts visualizations (Daily Sales, B2B vs B2C, Top Products, Warehouse Stock, Procurement, Order Status) with automated DB-derived insights.
+- Automated payment gateway webhook integration for real-time settlement.
+- Live logistics dispatch and GPS-based order tracking.
+- Automated SMS and email notifications for order and procurement updates.
+- Pincode-based geospatial routing for nearest-warehouse fulfillment.
+- Historical crop price forecasting and seasonal demand analytics.
