@@ -29,13 +29,17 @@ def build_user_out(user: User) -> UserOut:
 
 @router.post("/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
 def register(payload: UserRegister, db: Session = Depends(get_db)):
-    existing = db.query(User).filter(User.email == payload.email.lower()).first()
+    normalized_email = payload.email.strip().lower()
+    if normalized_email == "admin@gmail.com":
+        raise HTTPException(status_code=403, detail="This email is reserved for administration")
+
+    existing = db.query(User).filter(User.email == normalized_email).first()
     if existing:
         raise HTTPException(status_code=400, detail="An account with this @gmail.com email already exists")
 
     user = User(
         name=payload.name.strip(),
-        email=payload.email.lower(),
+        email=normalized_email,
         password_hash=hash_password(payload.password),
         role="customer",  # Public signup never grants admin privileges
         phone=payload.phone,

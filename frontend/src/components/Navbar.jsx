@@ -91,7 +91,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-xs">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8 gap-4">
-        <Link to="/" className="flex items-center gap-2.5 shrink-0">
+        <Link to={user ? '/' : '/login'} className="flex items-center gap-2.5 shrink-0">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-900 text-white shadow-sm">
             <Sprout className="h-6 w-6" aria-hidden="true" />
           </div>
@@ -107,11 +107,11 @@ export default function Navbar() {
 
         {/* Desktop Nav */}
         <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
-          <NavLink to="/" end className={navLinkClass}>
-            Home
-          </NavLink>
-          {!isStaff && (
+          {isCustomer && (
             <>
+              <NavLink to="/" end className={navLinkClass}>
+                Home
+              </NavLink>
               {CATEGORY_LINKS.map((cat) => (
                 <Link
                   key={cat.slug}
@@ -126,7 +126,7 @@ export default function Navbar() {
                 </Link>
               ))}
               <NavLink
-                to={user ? '/shop' : '/login?redirect=/shop'}
+                to="/shop"
                 className={({ isActive }) =>
                   `px-2.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                     isActive && !new URLSearchParams(location.search).get('category')
@@ -137,41 +137,29 @@ export default function Navbar() {
               >
                 Marketplace
               </NavLink>
+              <NavLink to="/orders" className={navLinkClass}>
+                My Orders
+              </NavLink>
             </>
-          )}
-          {isCustomer && (
-            <NavLink to="/orders" className={navLinkClass}>
-              My Orders
-            </NavLink>
           )}
         </nav>
 
         {/* Right Actions */}
         <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-          {!isStaff && (
-            user ? (
-              <button
-                type="button"
-                onClick={openMiniCart}
-                className="relative inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 hover:border-emerald-700 hover:text-emerald-900 transition"
-              >
-                <ShoppingCart className="h-4 w-4 text-emerald-800" aria-hidden="true" />
-                <span>Cart</span>
-                {totalItemsCount > 0 && (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white">
-                    {totalItemsCount}
-                  </span>
-                )}
-              </button>
-            ) : (
-              <Link
-                to="/login?redirect=/cart"
-                className="relative inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 hover:border-emerald-700 hover:text-emerald-900 transition"
-              >
-                <ShoppingCart className="h-4 w-4 text-emerald-800" aria-hidden="true" />
-                <span>Cart</span>
-              </Link>
-            )
+          {isCustomer && (
+            <button
+              type="button"
+              onClick={openMiniCart}
+              className="relative inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 hover:border-emerald-700 hover:text-emerald-900 transition"
+            >
+              <ShoppingCart className="h-4 w-4 text-emerald-800" aria-hidden="true" />
+              <span>Cart</span>
+              {totalItemsCount > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white">
+                  {totalItemsCount}
+                </span>
+              )}
+            </button>
           )}
 
           {user ? (
@@ -204,7 +192,7 @@ export default function Navbar() {
                 Login
               </Link>
               <Link
-                to="/register"
+                to="/signup"
                 className="rounded-xl bg-emerald-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition"
               >
                 Sign Up
@@ -215,30 +203,20 @@ export default function Navbar() {
 
         {/* Mobile Menu Button */}
         <div className="flex lg:hidden items-center gap-2">
-          {!isStaff && (
-            user ? (
-              <button
-                type="button"
-                onClick={openMiniCart}
-                aria-label="Shopping Cart"
-                className="relative rounded-lg border border-slate-200 p-2 text-slate-800"
-              >
-                <ShoppingCart className="h-5 w-5" />
-                {totalItemsCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-[11px] font-bold text-white">
-                    {totalItemsCount}
-                  </span>
-                )}
-              </button>
-            ) : (
-              <Link
-                to="/login?redirect=/cart"
-                aria-label="Shopping Cart"
-                className="relative rounded-lg border border-slate-200 p-2 text-slate-800"
-              >
-                <ShoppingCart className="h-5 w-5" />
-              </Link>
-            )
+          {isCustomer && (
+            <button
+              type="button"
+              onClick={openMiniCart}
+              aria-label="Shopping Cart"
+              className="relative rounded-lg border border-slate-200 p-2 text-slate-800"
+            >
+              <ShoppingCart className="h-5 w-5" />
+              {totalItemsCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-[11px] font-bold text-white">
+                  {totalItemsCount}
+                </span>
+              )}
+            </button>
           )}
           <button
             type="button"
@@ -255,11 +233,11 @@ export default function Navbar() {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="lg:hidden border-t border-slate-100 bg-white px-4 py-4 space-y-1.5">
-          <Link to="/" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-800 hover:bg-emerald-50">
-            Home
-          </Link>
-          {!isStaff && (
+          {isCustomer && (
             <>
+              <Link to="/" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-800 hover:bg-emerald-50">
+                Home
+              </Link>
               {CATEGORY_LINKS.map((cat) => (
                 <Link
                   key={cat.slug}
@@ -270,15 +248,13 @@ export default function Navbar() {
                   {cat.label}
                 </Link>
               ))}
-              <Link to={user ? '/shop' : '/login?redirect=/shop'} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-800 hover:bg-emerald-50">
+              <Link to="/shop" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-800 hover:bg-emerald-50">
                 Marketplace
               </Link>
+              <Link to="/orders" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 hover:bg-emerald-50">
+                <Package className="h-4 w-4" /> My Orders
+              </Link>
             </>
-          )}
-          {isCustomer && (
-            <Link to="/orders" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 hover:bg-emerald-50">
-              <Package className="h-4 w-4" /> My Orders
-            </Link>
           )}
           <div className="pt-2 border-t border-slate-100">
             {user ? (
@@ -295,7 +271,7 @@ export default function Navbar() {
                 <Link to="/login" onClick={() => setMobileOpen(false)} className="flex-1 text-center rounded-xl border border-emerald-900 py-2 text-sm font-semibold text-emerald-900">
                   Login
                 </Link>
-                <Link to="/register" onClick={() => setMobileOpen(false)} className="flex-1 text-center rounded-xl bg-emerald-900 py-2 text-sm font-semibold text-white">
+                <Link to="/signup" onClick={() => setMobileOpen(false)} className="flex-1 text-center rounded-xl bg-emerald-900 py-2 text-sm font-semibold text-white">
                   Sign Up
                 </Link>
               </div>

@@ -49,7 +49,10 @@ const CUSTOMER_ROLES = ['customer', 'b2b_shop'];
 function CustomerHomeRoute() {
   const { user, loading } = useAuth();
   if (loading) return <PageLoader />;
-  if (user && STAFF_ROLES.includes(user.role)) {
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (STAFF_ROLES.includes(user.role)) {
     return <Navigate to="/admin/dashboard" replace />;
   }
   return <HomePage />;
@@ -90,6 +93,7 @@ function ProtectedRoute({ roles, loginPath = '/login', children }) {
 }
 
 function AppShell() {
+  const { user } = useAuth();
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
 
@@ -145,8 +149,8 @@ function AppShell() {
           </Routes>
         </Suspense>
       </div>
-      {!isAdminRoute && <Footer />}
-      {!isAdminRoute && <MiniCartDrawer />}
+      {!isAdminRoute && user && <Footer />}
+      {!isAdminRoute && user && <MiniCartDrawer />}
     </div>
   );
 }
