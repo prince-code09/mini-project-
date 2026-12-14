@@ -57,25 +57,25 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
 @router.post("/login", response_model=TokenOut)
 def login(payload: UserLogin, db: Session = Depends(get_db)):
     """
-    Common Login endpoint for both Admin and Customer.
-    In local DEMO_AUTH_MODE=True:
-      - Requires valid @gmail.com email and non-empty password.
-      - Emails starting with 'admin' and ending with '@gmail.com' open the Admin Portal.
-      - Any other valid @gmail.com opens the Customer Portal.
-    In production (DEMO_AUTH_MODE=False):
-      - Strictly verifies password hash and existing database role.
+    Deliberately simplified demo authentication (NOT production-secure auth).
+    - Requires a valid @gmail.com email and any non-empty password (does not compare against stored hash).
+    - Only the authorized admin@gmail.com account with server-side role == 'admin' opens the Admin Portal.
+    - Any other valid @gmail.com logs into its existing customer account or auto-creates a customer account.
     """
     ident = payload.email.strip().lower()
+    if not GMAIL_RE.match(ident):
+        raise HTTPException(status_code=422, detail="Please enter a valid @gmail.com email address")
     if not payload.password or not payload.password.strip():
         raise HTTPException(status_code=422, detail="Password cannot be empty")
 
-    if settings.DEMO_AUTH_MODE:
-        if not GMAIL_RE.match(ident):
-            raise HTTPException(status_code=422, detail="Please enter a valid @gmail.com email address")
-
-        is_admin_email = ident.startswith("admin")
-        target_role = "admin" if is_admin_email else "customer"
-
+    if ident == "admin@gmail.com":
+        user = db.query(User).filter(User.email == "admin@gmail.com").first()
+        if not user or user.role != "admin":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Admin account is not authorized",
+            )
+    else:
         user = db.query(User).filter(User.email == ident).first()
         if not user:
             name_part = ident.split("@")[0].replace(".", " ").title()
@@ -83,26 +83,16 @@ def login(payload: UserLogin, db: Session = Depends(get_db)):
                 name=name_part,
                 email=ident,
                 password_hash=hash_password(payload.password),
-                role=target_role,
+                role="customer",
                 is_active=True,
             )
             db.add(user)
             db.flush()
-            if target_role == "customer":
-                db.add(Customer(user_id=user.id, preferred_city="Lucknow"))
+            db.add(Customer(user_id=user.id, preferred_city="Lucknow"))
             db.commit()
             db.refresh(user)
-        elif is_admin_email and user.role != "admin":
-            user.role = "admin"
-            db.commit()
-            db.refresh(user)
-        elif not is_admin_email and user.role == "admin":
-            # Ensure non-admin email pattern cannot accidentally get admin
-            pass
-    else:
-        user = db.query(User).filter(User.email == ident).first()
-        if not user or not verify_password(payload.password, user.password_hash):
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
+        elif user.role == "admin":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Unauthorized admin email")
 
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is deactivated")

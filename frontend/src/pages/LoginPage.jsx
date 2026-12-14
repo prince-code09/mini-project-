@@ -27,6 +27,11 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(normalizedEmail)) {
+      setError('Please enter a valid @gmail.com email address');
+      return;
+    }
     if (!password.trim()) {
       setError('Password cannot be empty');
       return;
