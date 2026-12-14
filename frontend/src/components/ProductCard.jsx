@@ -1,12 +1,11 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShoppingBag, Plus, Minus, Tag } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import { useCartActions } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
-import { useAuth } from '../context/AuthContext';
 
-export default function ProductCard({ product }) {
-  const { addItem } = useCart();
+const ProductCard = memo(function ProductCard({ product }) {
+  const { addItem } = useCartActions();
   const { addToast } = useToast();
   const [qty, setQty] = useState(1);
 
@@ -117,4 +116,6 @@ export default function ProductCard({ product }) {
       </div>
     </div>
   );
-}
+});
+
+export default ProductCard;

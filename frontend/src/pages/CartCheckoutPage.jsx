@@ -157,20 +157,32 @@ export default function CartCheckoutPage() {
     }
 
     setQuoteError('');
-    api
-      .post('/orders/quote', {
-        items: items.map((i) => ({ product_id: i.product_id, quantity_kg: i.quantity_kg })),
-        city: address.city,
-        delivery_option: deliveryOption,
-        coupon_code: selectedCoupon || null,
-      })
-      .then(setQuote)
-      .catch((err) => {
-        setQuoteError(err.message);
-        if (selectedCoupon && selectedCoupon !== 'NONE') {
-          setSelectedCoupon('');
-        }
-      });
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      api
+        .post('/orders/quote', {
+          items: items.map((i) => ({ product_id: i.product_id, quantity_kg: i.quantity_kg })),
+          city: address.city,
+          delivery_option: deliveryOption,
+          coupon_code: selectedCoupon || null,
+        })
+        .then((q) => {
+          if (!cancelled) setQuote(q);
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setQuoteError(err.message);
+            if (selectedCoupon && selectedCoupon !== 'NONE') {
+              setSelectedCoupon('');
+            }
+          }
+        });
+    }, 200);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [items, user, address.city, deliveryOption, selectedCoupon]);
 
   const handleCheckout = async (e) => {

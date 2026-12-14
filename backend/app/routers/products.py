@@ -3,7 +3,7 @@ import re
 import uuid
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 from app.database import get_db
 from app.models import Product, Category, Inventory, Warehouse, User
 from app.schemas import ProductCreate, ProductUpdate, ProductOut, WarehouseStockInfo
@@ -83,8 +83,8 @@ def list_products(
     _: User = Depends(get_current_user),
 ):
     q = db.query(Product).options(
-        joinedload(Product.category),
-        joinedload(Product.inventory_items).joinedload(Inventory.warehouse),
+        selectinload(Product.category),
+        selectinload(Product.inventory_items).selectinload(Inventory.warehouse),
     ).join(Category)
     if category_id:
         q = q.filter(Product.category_id == category_id)
