@@ -6,6 +6,7 @@ import { ToastProvider } from './context/ToastContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import MiniCartDrawer from './components/MiniCartDrawer';
+import MobileBottomCartBar from './components/MobileBottomCartBar';
 
 import HomePage from './pages/HomePage';
 
@@ -151,6 +152,7 @@ function AppShell() {
       </div>
       {!isAdminRoute && user && <Footer />}
       {!isAdminRoute && user && <MiniCartDrawer />}
+      {!isAdminRoute && user && <MobileBottomCartBar />}
     </div>
   );
 }

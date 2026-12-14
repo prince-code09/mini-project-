@@ -99,7 +99,9 @@ export function CartProvider({ children }) {
       syncCache(next);
       return next;
     });
-    setMiniCartOpen(true);
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      setMiniCartOpen(true);
+    }
 
     if (user) {
       try {
