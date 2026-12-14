@@ -1,0 +1,186 @@
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Search, SlidersHorizontal, Tag } from 'lucide-react';
+import { api } from '../api/client';
+import ProductCard from '../components/ProductCard';
+import { useSeo } from '../hooks/useSeo';
+
+export default function ShopPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [discountRules, setDiscountRules] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const [search, setSearch] = useState(searchParams.get('q') || '');
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '');
+  const [sortBy, setSortBy] = useState('featured');
+
+  useEffect(() => {
+    setSelectedCategory(searchParams.get('category') || '');
+  }, [searchParams]);
+
+  const activeCategoryObj = categories.find((c) => c.slug === selectedCategory);
+  useSeo({
+    title: activeCategoryObj
+      ? `${activeCategoryObj.name} — Marketplace | Farm to Home`
+      : 'Marketplace — Fresh Vegetables, Wheat & Pulses | Farm to Home',
+    description: 'Browse Fresh Vegetables, Wheat & Grains, and Pulses & Dals with bulk quantity coupons.',
+    noindex: true,
+  });
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    Promise.all([api.get('/categories'), api.get('/discounts?active_only=true')]).then(
+      ([cats, rules]) => {
+        setCategories(cats);
+        setDiscountRules(rules);
+      }
+    );
+  }, []);
+
+  useEffect(() => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (selectedCategory) params.set('category_slug', selectedCategory);
+    if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
+    if (sortBy) params.set('sort_by', sortBy);
+
+    api
+      .get(`/products?${params.toString()}`)
+      .then(setProducts)
+      .finally(() => setLoading(false));
+  }, [selectedCategory, debouncedSearch, sortBy]);
+
+  const handleCategoryChange = (slug) => {
+    setSelectedCategory(slug);
+    if (slug) setSearchParams({ category: slug });
+    else setSearchParams({});
+  };
+
+  const showGrouped = !selectedCategory && !debouncedSearch.trim() && sortBy === 'featured';
+  const groupedSections = [
+    { name: 'Fresh Vegetables', items: products.filter((p) => p.category_name === 'Fresh Vegetables') },
+    { name: 'Wheat & Grains', items: products.filter((p) => p.category_name === 'Wheat & Grains') },
+    { name: 'Pulses & Dals', items: products.filter((p) => p.category_name === 'Pulses & Dals') },
+  ];
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-6">
+        <div>
+          <h1 className="text-3xl font-extrabold text-slate-900">Marketplace</h1>
+          <p className="text-sm text-slate-600 mt-1">
+            Fresh Vegetables, Wheat & Grains, and Pulses & Dals.
+          </p>
+        </div>
+
+        {discountRules.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {discountRules.slice(0, 3).map((r) => (
+              <span
+                key={r.id}
+                className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-900"
+              >
+                <Tag className="h-3 w-3 text-emerald-700" />
+                {r.coupon_code}: {r.min_quantity_kg}kg+ ({r.discount_percent}% Off)
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Filters Bar */}
+      <search className="mb-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search tomatoes, wheat, rice, toor dal..."
+              aria-label="Search products"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleCategoryChange('')}
+              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                selectedCategory === '' ? 'bg-emerald-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              All
+            </button>
+            {categories.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => handleCategoryChange(c.slug)}
+                className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                  selectedCategory === c.slug ? 'bg-emerald-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 text-slate-500" />
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort products"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700"
+            >
+              <option value="featured">Grouped / Featured</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="name">Name: A to Z</option>
+            </select>
+          </div>
+        </div>
+      </search>
+
+      {loading ? (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-6">
+          {[...Array(8)].map((_, i) => <div key={i} className="h-72 rounded-xl bg-slate-200 animate-pulse" />)}
+        </div>
+      ) : products.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
+          <p className="text-lg font-bold text-slate-800">No products found</p>
+          <p className="text-sm text-slate-500 mt-1">Try clearing your search or selecting another category.</p>
+        </div>
+      ) : showGrouped ? (
+        <div className="space-y-12">
+          {groupedSections.map(
+            (sec) =>
+              sec.items.length > 0 && (
+                <section key={sec.name}>
+                  <h2 className="text-xl font-extrabold text-slate-900 mb-4 pb-2 border-b border-slate-200">
+                    {sec.name} ({sec.items.length})
+                  </h2>
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-6">
+                    {sec.items.map((p) => <ProductCard key={p.id} product={p} />)}
+                  </div>
+                </section>
+              )
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-6">
+          {products.map((p) => <ProductCard key={p.id} product={p} />)}
+        </div>
+      )}
+    </div>
+  );
+}

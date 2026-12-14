@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Environment
+.env
+.env.*
+!.env.example
+*.local
+*.log
+*.db
+*.sqlite*
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.vite/
+
+# Local MySQL dev data
+.mysql_data/
+
+# IDE & OS
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /shop
+Allow: /product/
+Disallow: /admin
+Disallow: /login
+Disallow: /register
+Disallow: /cart
+Disallow: /orders
+Disallow: /profile
+Disallow: /api/
+
+Sitemap: http://127.0.0.1:5173/sitemap.xml
