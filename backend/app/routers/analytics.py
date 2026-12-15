@@ -1,7 +1,7 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from app.database import get_db
 from app.models import Order, Product, Inventory, ProcurementRecord, ProcurementItem, Warehouse, User
 from app.auth import require_roles
@@ -59,7 +59,7 @@ def get_full_reports(
     current_user: User = Depends(require_roles("admin", "warehouse_manager")),
 ):
     scoped_wh_id = current_user.assigned_warehouse_id if current_user.role == "warehouse_manager" else warehouse_id
-    oq = db.query(Order)
+    oq = db.query(Order).options(selectinload(Order.items))
     if scoped_wh_id:
         oq = oq.filter(Order.warehouse_id == scoped_wh_id)
     orders = oq.all()

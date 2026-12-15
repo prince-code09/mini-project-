@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, Tag } from 'lucide-react';
 import { api } from '../api/client';
@@ -8,7 +8,7 @@ import { useSeo } from '../hooks/useSeo';
 export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [categories, setCategories] = useState([]);
-  const [products, setProducts] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
   const [discountRules, setDiscountRules] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -31,31 +31,47 @@ export default function ShopPage() {
   });
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 250);
+    const timer = setTimeout(() => setDebouncedSearch(search), 120);
     return () => clearTimeout(timer);
   }, [search]);
 
   useEffect(() => {
-    Promise.all([api.get('/categories'), api.get('/discounts?active_only=true')]).then(
-      ([cats, rules]) => {
+    Promise.all([
+      api.getCached('/categories'),
+      api.getCached('/discounts?active_only=true'),
+      api.getCached('/products?available_only=true'),
+    ])
+      .then(([cats, rules, prods]) => {
         setCategories(cats);
         setDiscountRules(rules);
-      }
-    );
+        setAllProducts(prods);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams();
-    if (selectedCategory) params.set('category_slug', selectedCategory);
-    if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
-    if (sortBy) params.set('sort_by', sortBy);
-
-    api
-      .get(`/products?${params.toString()}`)
-      .then(setProducts)
-      .finally(() => setLoading(false));
-  }, [selectedCategory, debouncedSearch, sortBy]);
+  const products = useMemo(() => {
+    const q = debouncedSearch.trim().toLowerCase();
+    const filtered = allProducts.filter((p) => {
+      if (selectedCategory && activeCategoryObj && p.category_id !== activeCategoryObj.id) {
+        return false;
+      }
+      if (q && !p.name.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+    if (sortBy === 'price_asc') {
+      return [...filtered].sort((a, b) => a.selling_price - b.selling_price);
+    }
+    if (sortBy === 'price_desc') {
+      return [...filtered].sort((a, b) => b.selling_price - a.selling_price);
+    }
+    if (sortBy === 'name') {
+      return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return filtered;
+  }, [allProducts, selectedCategory, activeCategoryObj, debouncedSearch, sortBy]);
 
   const handleCategoryChange = (slug) => {
     setSelectedCategory(slug);

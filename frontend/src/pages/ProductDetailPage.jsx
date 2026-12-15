@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, Warehouse, Tag, CheckCircle2 } from 'lucide-react';
 import { api } from '../api/client';
-import { useCart } from '../context/CartContext';
+import { useCartActions } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { useSeo } from '../hooks/useSeo';
 
@@ -12,7 +12,7 @@ export default function ProductDetailPage() {
   const [rules, setRules] = useState([]);
   const [qty, setQty] = useState(1);
   const [loading, setLoading] = useState(true);
-  const { addItem } = useCart();
+  const { addItem } = useCartActions();
   const { addToast } = useToast();
 
   useSeo({
@@ -43,16 +43,27 @@ export default function ProductDetailPage() {
   });
 
   useEffect(() => {
-    setLoading(true);
-    Promise.all([api.get(`/products/${id}`), api.get('/discounts?active_only=true')])
+    let cancelled = false;
+    if (!product) setLoading(true);
+    Promise.all([
+      api.getCached(`/products/${id}`),
+      api.getCached('/discounts?active_only=true'),
+    ])
       .then(([p, d]) => {
+        if (cancelled) return;
         setProduct(p);
         setRules(d.filter((r) => !r.product_id || r.product_id === p.id));
       })
-      .finally(() => setLoading(false));
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
-  if (loading) {
+  if (loading && !product) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-12">
         <div className="h-96 rounded-3xl bg-slate-200 animate-pulse" />

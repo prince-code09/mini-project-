@@ -1,6 +1,6 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.database import get_db
 from app.models import Inventory, Product, Warehouse, StockTransfer, User
 from app.schemas import StockAdjustRequest, StockTransferCreate, StockTransferOut
@@ -16,7 +16,12 @@ def list_inventory(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "warehouse_manager")),
 ):
-    q = db.query(Inventory).join(Product).join(Warehouse)
+    q = (
+        db.query(Inventory)
+        .options(joinedload(Inventory.product), joinedload(Inventory.warehouse))
+        .join(Product)
+        .join(Warehouse)
+    )
     if current_user.role == "warehouse_manager":
         if not current_user.assigned_warehouse_id:
             return []

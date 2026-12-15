@@ -7,16 +7,16 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import MiniCartDrawer from './components/MiniCartDrawer';
 import MobileBottomCartBar from './components/MobileBottomCartBar';
+import ErrorBoundary from './components/ErrorBoundary';
 
 import HomePage from './pages/HomePage';
-
-const ShopPage = lazy(() => import('./pages/ShopPage'));
-const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
-const CartCheckoutPage = lazy(() => import('./pages/CartCheckoutPage'));
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage'));
-const OrdersPage = lazy(() => import('./pages/OrdersPage'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+import ShopPage from './pages/ShopPage';
+import ProductDetailPage from './pages/ProductDetailPage';
+import CartCheckoutPage from './pages/CartCheckoutPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import OrdersPage from './pages/OrdersPage';
+import ProfilePage from './pages/ProfilePage';
 
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
@@ -102,7 +102,8 @@ function AppShell() {
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Navbar />
       <div className="flex-1">
-        <Suspense fallback={<PageLoader />}>
+        <ErrorBoundary>
+          <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<CustomerHomeRoute />} />
             <Route path="/login" element={<GuestOnlyRoute><LoginPage /></GuestOnlyRoute>} />
@@ -149,6 +150,7 @@ function AppShell() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
+        </ErrorBoundary>
       </div>
       {!isAdminRoute && user && <Footer />}
       {!isAdminRoute && user && <MiniCartDrawer />}

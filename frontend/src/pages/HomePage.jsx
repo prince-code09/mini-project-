@@ -35,9 +35,9 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const reqs = [api.get('/categories')];
+    const reqs = [api.getCached('/categories')];
     if (user) {
-      reqs.push(api.get('/products?available_only=true'));
+      reqs.push(api.getCached('/products?available_only=true'));
     }
     Promise.all(reqs)
       .then(([cats, prods]) => {

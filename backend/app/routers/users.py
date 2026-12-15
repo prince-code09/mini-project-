@@ -1,6 +1,6 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.database import get_db
 from app.models import User, Address, Warehouse
 from app.schemas import UserOut, UserUpdate, AddressCreate, AddressOut, WarehouseManagerCreate
@@ -45,7 +45,7 @@ def list_users(
     db: Session = Depends(get_db),
     _: User = Depends(require_roles("admin")),
 ):
-    q = db.query(User)
+    q = db.query(User).options(joinedload(User.assigned_warehouse))
     if role:
         q = q.filter(User.role == role)
     users = q.order_by(User.created_at.desc()).all()

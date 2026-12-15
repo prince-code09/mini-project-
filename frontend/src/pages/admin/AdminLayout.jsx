@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
+import ErrorBoundary from '../../components/ErrorBoundary';
 import {
   LayoutDashboard,
   Users,
@@ -105,7 +106,11 @@ export default function AdminLayout() {
         </aside>
 
         <main className="flex-1 min-w-0">
-          <Outlet />
+          <ErrorBoundary>
+            <Suspense fallback={<div className="h-64 rounded-2xl bg-slate-200 animate-pulse" />}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
         </main>
       </div>
     </div>

@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload, joinedload
 from app.database import get_db
 from app.models import Order, OrderItem, User, PlatformSetting
 from app.schemas import CartQuoteRequest, OrderCreate, OrderStatusUpdate
@@ -224,6 +224,13 @@ def list_my_orders(
 ):
     orders = (
         db.query(Order)
+        .options(
+            joinedload(Order.user).joinedload(User.b2b_profile),
+            joinedload(Order.warehouse),
+            joinedload(Order.delivery_assignment),
+            selectinload(Order.items),
+            selectinload(Order.payments),
+        )
         .filter(Order.user_id == current_user.id, Order.hidden_by_customer == False)
         .order_by(Order.created_at.desc())
         .all()
@@ -262,7 +269,17 @@ def list_all_orders(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "warehouse_manager")),
 ):
-    q = db.query(Order).join(User)
+    q = (
+        db.query(Order)
+        .options(
+            joinedload(Order.user).joinedload(User.b2b_profile),
+            joinedload(Order.warehouse),
+            joinedload(Order.delivery_assignment),
+            selectinload(Order.items),
+            selectinload(Order.payments),
+        )
+        .join(User)
+    )
     if current_user.role == "warehouse_manager":
         q = q.filter(Order.warehouse_id == current_user.assigned_warehouse_id)
     elif warehouse_id:
