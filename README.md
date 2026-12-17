@@ -14,7 +14,8 @@ An online agricultural marketplace connecting farmers and customers through dire
 
 ## Android APK Download
 
-- *The installable Android APK release link will be added here once the GitHub Release is published.*
+- **[Download Farm To Home Android APK (v1.0.0)](https://github.com/prince-code09/mini-project-/releases/download/v1.0.0/Farm-To-Home.apk)** (`com.prince.farmtohome` — Debug APK, 5.89 MB)
+- **GitHub Release:** [v1.0.0 — Farm To Home Android App](https://github.com/prince-code09/mini-project-/releases/tag/v1.0.0)
 
 ---
 
