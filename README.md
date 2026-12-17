@@ -4,18 +4,10 @@ An online agricultural marketplace connecting farmers and customers through dire
 
 ---
 
-## Live Demo and Resources
+### Live Demo & Downloads
 
-- **Live Website:** [https://farm-to-home-ten.vercel.app](https://farm-to-home-ten.vercel.app)
-- **Backend API:** [https://farm-to-home-api.onrender.com](https://farm-to-home-api.onrender.com)
-- **API Documentation (Swagger UI):** [https://farm-to-home-api.onrender.com/docs](https://farm-to-home-api.onrender.com/docs)
-
----
-
-## Android APK Download
-
-- **[Download Farm To Home Android APK (v1.0.0)](https://github.com/prince-code09/mini-project-/releases/download/v1.0.0/Farm-To-Home.apk)** (`com.prince.farmtohome` — Debug APK, 5.89 MB)
-- **GitHub Release:** [v1.0.0 — Farm To Home Android App](https://github.com/prince-code09/mini-project-/releases/tag/v1.0.0)
+- 🌐 **Live Website** — [Open Farm To Home](https://farm-to-home-ten.vercel.app)
+- 📱 **Download Android App** — [Download APK](https://github.com/prince-code09/mini-project-/releases/download/v1.0.0/Farm-To-Home.apk)
 
 ---
 
@@ -47,7 +39,7 @@ The Farm To Home web application is hosted on **Vercel** and structured around t
 The Farm To Home Android application packages the existing React + Vite frontend into a native Android app (`com.prince.farmtohome`) using **Capacitor**:
 
 - **Shared Frontend:** Uses the exact same React frontend from `frontend/`, built into static production assets (`dist/`) and bundled directly inside the APK (not a remote URL wrapper).
-- **Shared Backend & Database:** Communicates directly with the deployed FastAPI backend (`https://farm-to-home-api.onrender.com`) and shares the same **TiDB Cloud** MySQL-compatible database as the web application.
+- **Shared Backend & Database:** Communicates directly with the deployed FastAPI backend and shares the same **TiDB Cloud** MySQL-compatible database as the web application.
 - **Independent Builds:** Website deployments (Vercel) and Android APK builds (Capacitor + Gradle) are completely independent.
 
 ---
@@ -165,15 +157,15 @@ Copy `backend/.env.example` to `backend/.env` and configure `DATABASE_URL`, `DB_
 
 From the `frontend/` directory:
 
-1. **Build the production frontend targeting the deployed backend:**
+1. **Build the production frontend targeting your deployed backend:**
    - **Windows (PowerShell):**
      ```powershell
-     $env:VITE_API_BASE_URL="https://farm-to-home-api.onrender.com"
+     $env:VITE_API_BASE_URL="<your-backend-url>"
      npm run build
      ```
    - **macOS / Linux:**
      ```bash
-     VITE_API_BASE_URL="https://farm-to-home-api.onrender.com" npm run build
+     VITE_API_BASE_URL="<your-backend-url>" npm run build
      ```
 
 2. **Sync the bundled web assets into the Android project:**
@@ -198,6 +190,13 @@ From the `frontend/` directory:
      ./gradlew assembleDebug
      ```
    The generated APK is located at `frontend/android/app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
+## Backend & API Information
+
+- **Backend API:** [https://farm-to-home-api.onrender.com](https://farm-to-home-api.onrender.com)
+- **Swagger Documentation:** [https://farm-to-home-api.onrender.com/docs](https://farm-to-home-api.onrender.com/docs)
 
 ---
 
