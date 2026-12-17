@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, Warehouse, Tag, CheckCircle2 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, resolveImageUrl } from '../api/client';
 import { useCartActions } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { ProductDetailSkeleton, useDelayedLoading } from '../components/Skeleton';
@@ -101,7 +101,7 @@ export default function ProductDetailPage() {
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
         <div className="aspect-square overflow-hidden rounded-2xl bg-slate-100">
           <img
-            src={product.image_url}
+            src={resolveImageUrl(product.image_url)}
             alt={product.name}
             width="600"
             height="600"

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Upload, ArrowRightLeft } from 'lucide-react';
-import { api } from '../../api/client';
+import { api, resolveImageUrl } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import Modal from '../../components/Modal';
 
@@ -10,6 +10,8 @@ export function AdminProducts() {
   const [warehouses, setWarehouses] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState('');
   const { addToast } = useToast();
 
   const emptyForm = {
@@ -42,6 +44,7 @@ export function AdminProducts() {
 
   const openCreate = () => {
     setEditing(null);
+    setPreviewUrl('');
     setForm({
       ...emptyForm,
       category_id: categories[0]?.id || '',
@@ -52,6 +55,7 @@ export function AdminProducts() {
 
   const openEdit = (p) => {
     setEditing(p);
+    setPreviewUrl('');
     setForm({
       category_id: p.category_id,
       name: p.name,
@@ -72,14 +76,22 @@ export function AdminProducts() {
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const localPreview = URL.createObjectURL(file);
+    setPreviewUrl(localPreview);
+    setUploadingImage(true);
     const fd = new FormData();
     fd.append('file', file);
     try {
       const res = await api.post('/products/upload-image', fd);
       setForm((f) => ({ ...f, image_url: res.image_url }));
+      setPreviewUrl('');
       addToast('Image uploaded');
     } catch (err) {
+      setPreviewUrl('');
       addToast(err.message, 'error');
+    } finally {
+      URL.revokeObjectURL(localPreview);
+      setUploadingImage(false);
     }
   };
 
@@ -153,7 +165,7 @@ export function AdminProducts() {
               {products.map((p) => (
                 <tr key={p.id} className="hover:bg-slate-50/70">
                   <td className="px-4 py-3 font-semibold text-slate-900 flex items-center gap-3">
-                    <img src={p.image_url} alt={p.name} className="h-10 w-10 rounded-lg object-cover bg-slate-100" />
+                    <img src={resolveImageUrl(p.image_url)} alt={p.name} className="h-10 w-10 rounded-lg object-cover bg-slate-100" />
                     <div>
                       <p>{p.name}</p>
                       {p.is_featured && <span className="text-[10px] font-bold text-emerald-700">Featured</span>}
@@ -234,12 +246,19 @@ export function AdminProducts() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">Product Image URL or Upload</label>
-            <div className="flex gap-2">
-              <input required value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-              <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold cursor-pointer hover:bg-slate-100">
-                <Upload className="h-4 w-4" /> Upload
-                <input type="file" accept="image/*" onChange={handleImageUpload} className="sr-only" />
-              </label>
+            <div className="flex items-center gap-3">
+              <img
+                src={resolveImageUrl(previewUrl || form.image_url)}
+                alt="Product preview"
+                className="h-14 w-14 shrink-0 rounded-xl border border-slate-200 bg-slate-100 object-cover"
+              />
+              <div className="flex flex-1 gap-2">
+                <input required value={form.image_url} onChange={(e) => { setPreviewUrl(''); setForm({ ...form, image_url: e.target.value }); }} className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold cursor-pointer hover:bg-slate-100">
+                  <Upload className="h-4 w-4" /> {uploadingImage ? 'Uploading...' : 'Upload'}
+                  <input type="file" accept="image/*" onChange={handleImageUpload} className="sr-only" />
+                </label>
+              </div>
             </div>
           </div>
 
@@ -256,7 +275,9 @@ export function AdminProducts() {
 
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold">Cancel</button>
-            <button type="submit" className="rounded-xl bg-emerald-900 px-5 py-2 text-sm font-bold text-white">Save Product</button>
+            <button type="submit" disabled={uploadingImage} className="rounded-xl bg-emerald-900 px-5 py-2 text-sm font-bold text-white disabled:opacity-60">
+              {uploadingImage ? 'Uploading Image...' : 'Save Product'}
+            </button>
           </div>
         </form>
       </Modal>

@@ -9,7 +9,7 @@ import {
   ShoppingBasket,
   Lock,
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, resolveImageUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import ProductCard from '../components/ProductCard';
 import { ProductGridSkeleton, useDelayedLoading } from '../components/Skeleton';
@@ -194,7 +194,7 @@ export default function HomePage() {
                 className="group flex items-center gap-4 overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md hover:border-emerald-300"
               >
                 <img
-                  src={cat.image_url || '/images/products/tomato.jpg'}
+                  src={resolveImageUrl(cat.image_url || '/images/products/tomato.jpg')}
                   alt={cat.name}
                   width="80"
                   height="80"

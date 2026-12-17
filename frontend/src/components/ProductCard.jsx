@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ShoppingBag, Plus, Minus, Tag } from 'lucide-react';
 import { useCartActions } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import { resolveImageUrl } from '../api/client';
 
 const ProductCard = memo(function ProductCard({ product }) {
   const { addItem } = useCartActions();
@@ -22,7 +23,7 @@ const ProductCard = memo(function ProductCard({ product }) {
     <div className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md hover:border-emerald-300">
       <Link to={`/product/${product.id}/${product.slug}`} className="relative aspect-square overflow-hidden bg-slate-100">
         <img
-          src={product.image_url}
+          src={resolveImageUrl(product.image_url)}
           alt={`${product.name} — ${product.category_name}`}
           width="400"
           height="400"

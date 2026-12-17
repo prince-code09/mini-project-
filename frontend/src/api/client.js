@@ -1,5 +1,22 @@
 const rawBase = import.meta.env.VITE_API_BASE_URL?.trim();
-const API_BASE = rawBase ? `${rawBase.replace(/\/+$/, '')}/api` : '/api';
+const API_ORIGIN = rawBase ? rawBase.replace(/\/+$/, '') : '';
+const API_BASE = API_ORIGIN ? `${API_ORIGIN}/api` : '/api';
+
+export function resolveImageUrl(url) {
+  if (!url) return '';
+  if (
+    url.startsWith('http://') ||
+    url.startsWith('https://') ||
+    url.startsWith('blob:') ||
+    url.startsWith('data:')
+  ) {
+    return url;
+  }
+  if (API_ORIGIN && (url.startsWith('/api/') || url.startsWith('/uploads/'))) {
+    return `${API_ORIGIN}${url}`;
+  }
+  return url;
+}
 
 const _cache = new Map();
 const _inflight = new Map();

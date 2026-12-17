@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { resolveImageUrl } from '../api/client';
 
 export default function MiniCartDrawer() {
   const {
@@ -176,7 +177,7 @@ export default function MiniCartDrawer() {
                   className="flex gap-2.5 md:gap-3 rounded-xl border border-slate-200 bg-white p-2.5 md:p-3 shadow-2xs"
                 >
                   <img
-                    src={item.image_url}
+                    src={resolveImageUrl(item.image_url)}
                     alt={item.name}
                     className="h-12 w-12 md:h-16 md:w-16 shrink-0 rounded-lg object-cover bg-slate-100"
                   />

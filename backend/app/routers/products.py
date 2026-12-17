@@ -2,10 +2,10 @@ import os
 import re
 import uuid
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Response
 from sqlalchemy.orm import Session, joinedload, selectinload
 from app.database import get_db
-from app.models import Product, Category, Inventory, Warehouse, User
+from app.models import Product, Category, Inventory, Warehouse, User, UploadedImage
 from app.schemas import ProductCreate, ProductUpdate, ProductOut, WarehouseStockInfo
 from app.auth import require_roles, get_current_user
 
@@ -110,6 +110,24 @@ def list_products(
     return [serialize_product(p) for p in products]
 
 
+@router.get("/images/{filename}")
+def get_uploaded_product_image(filename: str, db: Session = Depends(get_db)):
+    img = db.query(UploadedImage).filter(UploadedImage.filename == filename).first()
+    if img:
+        return Response(
+            content=img.data,
+            media_type=img.content_type,
+            headers={"Cache-Control": "public, max-age=31536000, immutable"},
+        )
+    filepath = os.path.join(UPLOAD_DIR, os.path.basename(filename))
+    if os.path.isfile(filepath):
+        ext = os.path.splitext(filepath)[1].lower()
+        mime = {".png": "image/png", ".webp": "image/webp"}.get(ext, "image/jpeg")
+        with open(filepath, "rb") as f:
+            return Response(content=f.read(), media_type=mime)
+    raise HTTPException(status_code=404, detail="Image not found")
+
+
 @router.get("/{product_id}", response_model=ProductOut)
 def get_product(
     product_id: int,
@@ -125,17 +143,34 @@ def get_product(
 @router.post("/upload-image")
 async def upload_product_image(
     file: UploadFile = File(...),
+    db: Session = Depends(get_db),
     _: User = Depends(require_roles("admin")),
 ):
     ext = os.path.splitext(file.filename or "")[1].lower()
     if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
         raise HTTPException(status_code=400, detail="Only .jpg, .jpeg, .png, .webp images are allowed")
-    filename = f"prod_{uuid.uuid4().hex[:10]}{ext}"
-    filepath = os.path.join(UPLOAD_DIR, filename)
     content = await file.read()
-    with open(filepath, "wb") as f:
-        f.write(content)
-    return {"image_url": f"/uploads/{filename}"}
+    if not content:
+        raise HTTPException(status_code=400, detail="Uploaded image is empty")
+    if len(content) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Image size must be 5 MB or less")
+
+    mime_map = {
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
+        ".webp": "image/webp",
+    }
+    filename = f"prod_{uuid.uuid4().hex[:10]}{ext}"
+    db.add(
+        UploadedImage(
+            filename=filename,
+            content_type=file.content_type or mime_map.get(ext, "image/jpeg"),
+            data=content,
+        )
+    )
+    db.commit()
+    return {"image_url": f"/api/products/images/{filename}"}
 
 
 @router.post("", response_model=ProductOut, status_code=201)

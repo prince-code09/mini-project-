@@ -1,6 +1,6 @@
 from datetime import datetime, date
 from sqlalchemy import (
-    Column, Integer, String, Float, Boolean, Text, DateTime, Date, ForeignKey, Enum, UniqueConstraint
+    Column, Integer, String, Float, Boolean, Text, DateTime, Date, ForeignKey, Enum, UniqueConstraint, LargeBinary
 )
 from sqlalchemy.orm import relationship
 from app.database import Base
@@ -422,3 +422,13 @@ class CartItem(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     product = relationship("Product")
+
+
+class UploadedImage(Base):
+    __tablename__ = "uploaded_images"
+
+    id = Column(Integer, primary_key=True, index=True)
+    filename = Column(String(120), unique=True, nullable=False, index=True)
+    content_type = Column(String(80), nullable=False)
+    data = Column(LargeBinary(length=16 * 1024 * 1024), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

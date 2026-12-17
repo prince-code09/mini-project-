@@ -17,7 +17,7 @@ import {
   Info,
   Tag,
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, resolveImageUrl } from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -270,7 +270,7 @@ export default function CartCheckoutPage() {
                   <div key={item.product_id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4">
                     <div className="flex items-center gap-4">
                       <img
-                        src={cartItem.image_url}
+                        src={resolveImageUrl(cartItem.image_url)}
                         alt={cartItem.name || item.product_name}
                         width="64"
                         height="64"
