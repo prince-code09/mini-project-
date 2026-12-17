@@ -4,6 +4,7 @@ import { ArrowLeft, ShoppingBag, Warehouse, Tag, CheckCircle2 } from 'lucide-rea
 import { api } from '../api/client';
 import { useCartActions } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import { ProductDetailSkeleton, useDelayedLoading } from '../components/Skeleton';
 import { useSeo } from '../hooks/useSeo';
 
 export default function ProductDetailPage() {
@@ -12,6 +13,7 @@ export default function ProductDetailPage() {
   const [rules, setRules] = useState([]);
   const [qty, setQty] = useState(1);
   const [loading, setLoading] = useState(true);
+  const showSkeleton = useDelayedLoading(loading && !product);
   const { addItem } = useCartActions();
   const { addToast } = useToast();
 
@@ -64,11 +66,7 @@ export default function ProductDetailPage() {
   }, [id]);
 
   if (loading && !product) {
-    return (
-      <div className="mx-auto max-w-5xl px-4 py-12">
-        <div className="h-96 rounded-3xl bg-slate-200 animate-pulse" />
-      </div>
-    );
+    return showSkeleton ? <ProductDetailSkeleton /> : <div className="min-h-[60vh]" />;
   }
 
   if (!product) {
@@ -105,6 +103,11 @@ export default function ProductDetailPage() {
           <img
             src={product.image_url}
             alt={product.name}
+            width="600"
+            height="600"
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
             className="h-full w-full object-cover"
           />
         </div>

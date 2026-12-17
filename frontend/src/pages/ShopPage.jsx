@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import Fuse from 'fuse.js';
 import { Search, SlidersHorizontal, Tag } from 'lucide-react';
 import { api } from '../api/client';
 import ProductCard from '../components/ProductCard';
+import { ProductGridSkeleton, useDelayedLoading } from '../components/Skeleton';
 import { useSeo } from '../hooks/useSeo';
 
 export default function ShopPage() {
@@ -11,6 +13,7 @@ export default function ShopPage() {
   const [allProducts, setAllProducts] = useState([]);
   const [discountRules, setDiscountRules] = useState([]);
   const [loading, setLoading] = useState(true);
+  const showSkeleton = useDelayedLoading(loading);
 
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const [debouncedSearch, setDebouncedSearch] = useState(search);
@@ -50,17 +53,34 @@ export default function ShopPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const categoryFiltered = useMemo(() => {
+    if (!selectedCategory || !activeCategoryObj) return allProducts;
+    return allProducts.filter((p) => p.category_id === activeCategoryObj.id);
+  }, [allProducts, selectedCategory, activeCategoryObj]);
+
+  const fuse = useMemo(
+    () =>
+      new Fuse(categoryFiltered, {
+        keys: [
+          { name: 'name', weight: 0.75 },
+          { name: 'category_name', weight: 0.25 },
+        ],
+        threshold: 0.35,
+        ignoreLocation: true,
+        minMatchCharLength: 2,
+      }),
+    [categoryFiltered]
+  );
+
   const products = useMemo(() => {
     const q = debouncedSearch.trim().toLowerCase();
-    const filtered = allProducts.filter((p) => {
-      if (selectedCategory && activeCategoryObj && p.category_id !== activeCategoryObj.id) {
-        return false;
-      }
-      if (q && !p.name.toLowerCase().includes(q)) {
-        return false;
-      }
-      return true;
-    });
+    let filtered = categoryFiltered;
+    if (q.length === 1) {
+      filtered = categoryFiltered.filter((p) => p.name.toLowerCase().includes(q));
+    } else if (q.length >= 2) {
+      filtered = fuse.search(q).map((r) => r.item);
+    }
+
     if (sortBy === 'price_asc') {
       return [...filtered].sort((a, b) => a.selling_price - b.selling_price);
     }
@@ -71,7 +91,7 @@ export default function ShopPage() {
       return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
     }
     return filtered;
-  }, [allProducts, selectedCategory, activeCategoryObj, debouncedSearch, sortBy]);
+  }, [categoryFiltered, fuse, debouncedSearch, sortBy]);
 
   const handleCategoryChange = (slug) => {
     setSelectedCategory(slug);
@@ -167,11 +187,9 @@ export default function ShopPage() {
         </div>
       </search>
 
-      {loading ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-6">
-          {[...Array(8)].map((_, i) => <div key={i} className="h-72 rounded-xl bg-slate-200 animate-pulse" />)}
-        </div>
-      ) : products.length === 0 ? (
+      {showSkeleton ? (
+        <ProductGridSkeleton count={8} />
+      ) : loading && products.length === 0 ? null : products.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
           <p className="text-lg font-bold text-slate-800">No products found</p>
           <p className="text-sm text-slate-500 mt-1">Try clearing your search or selecting another category.</p>

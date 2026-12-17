@@ -12,6 +12,7 @@ import {
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import ProductCard from '../components/ProductCard';
+import { ProductGridSkeleton, useDelayedLoading } from '../components/Skeleton';
 import { useSeo } from '../hooks/useSeo';
 
 export default function HomePage() {
@@ -33,6 +34,7 @@ export default function HomePage() {
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const showSkeleton = useDelayedLoading(loading);
 
   useEffect(() => {
     const reqs = [api.getCached('/categories')];
@@ -104,6 +106,9 @@ export default function HomePage() {
                 alt="Freshly harvested vegetables, greens, and golden wheat grains from Indian farms"
                 width="1280"
                 height="800"
+                loading="eager"
+                fetchPriority="high"
+                decoding="sync"
                 className="h-full w-full object-cover"
               />
             </div>
@@ -125,10 +130,8 @@ export default function HomePage() {
                 View All Vegetables <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-            {loading ? (
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-6">
-                {[...Array(4)].map((_, i) => <div key={i} className="h-72 rounded-xl bg-slate-200 animate-pulse" />)}
-              </div>
+            {showSkeleton ? (
+              <ProductGridSkeleton count={4} />
             ) : (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-6">
                 {vegetables.map((p) => <ProductCard key={p.id} product={p} />)}

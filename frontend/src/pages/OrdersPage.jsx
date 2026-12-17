@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Package, CheckCircle2, XCircle, Truck, CreditCard, Trash2 } from 'lucide-react';
 import { api } from '../api/client';
 import { useToast } from '../context/ToastContext';
+import { OrderListSkeleton, useDelayedLoading } from '../components/Skeleton';
 import { useSeo } from '../hooks/useSeo';
 
 function getOrderStatusDisplay(order) {
@@ -28,6 +29,7 @@ export default function OrdersPage() {
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const showSkeleton = useDelayedLoading(loading);
   const { addToast } = useToast();
 
   const loadOrders = () => {
@@ -72,11 +74,7 @@ export default function OrdersPage() {
       </p>
 
       {loading ? (
-        <div className="space-y-4">
-          {[...Array(2)].map((_, i) => (
-            <div key={i} className="h-44 rounded-2xl bg-slate-200 animate-pulse" />
-          ))}
-        </div>
+        showSkeleton ? <OrderListSkeleton count={2} /> : <div className="min-h-[30vh]" />
       ) : orders.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center space-y-3">
           <Package className="mx-auto h-10 w-10 text-slate-400" />

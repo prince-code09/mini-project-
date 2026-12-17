@@ -27,6 +27,7 @@ const ProductCard = memo(function ProductCard({ product }) {
           width="400"
           height="400"
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
         <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
