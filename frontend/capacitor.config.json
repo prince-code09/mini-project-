@@ -1,0 +1,10 @@
+{
+  "appId": "com.prince.farmtohome",
+  "appName": "Farm To Home",
+  "webDir": "dist",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
