@@ -11,7 +11,7 @@ import {
   XCircle,
   Clock,
   MapPin,
-  QrCode,
+  Smartphone,
   Landmark,
   Truck,
   Info,
@@ -25,7 +25,7 @@ import { useSeo } from '../hooks/useSeo';
 import Modal from '../components/Modal';
 
 const PAYMENT_METHODS = [
-  { id: 'UPI QR (Demo)', label: 'UPI QR Payment', icon: QrCode },
+  { id: 'UPI QR (Demo)', label: 'UPI QR Payment', icon: Smartphone },
   { id: 'Debit Card (Demo)', label: 'Debit Card', icon: CreditCard },
   { id: 'Credit Card (Demo)', label: 'Credit Card', icon: CreditCard },
   { id: 'Net Banking (Demo)', label: 'Net Banking', icon: Landmark },
@@ -72,7 +72,6 @@ export default function CartCheckoutPage() {
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [createdOrder, setCreatedOrder] = useState(null);
   const [selectedMethod, setSelectedMethod] = useState('UPI QR (Demo)');
-  const [qrAvailable, setQrAvailable] = useState(true);
   const [demoCard, setDemoCard] = useState({ name: 'Demo User', number: '4111 1111 1111 1111', expiry: '12/28', cvv: '123' });
   const [selectedBank, setSelectedBank] = useState(SAMPLE_BANKS[0]);
   const [processing, setProcessing] = useState(false);
@@ -202,7 +201,6 @@ export default function CartCheckoutPage() {
       });
       setCreatedOrder(order);
       setPaymentResult(null);
-      setQrAvailable(true);
       setPaymentModalOpen(true);
     } catch (err) {
       addToast(err.message, 'error');
@@ -673,31 +671,9 @@ export default function CartCheckoutPage() {
                 {/* Method Specific Panel */}
                 {selectedMethod === 'UPI QR (Demo)' && (
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center space-y-3">
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-900">
-                      Scan UPI QR to Pay
-                    </p>
-                    <div className="mx-auto flex h-60 w-60 items-center justify-center rounded-2xl border border-slate-200 bg-white overflow-hidden">
-                      {qrAvailable ? (
-                        <img
-                          src="/images/qr/upi-qr.png"
-                          alt="Farm to Home UPI QR Code"
-                          onError={() => setQrAvailable(false)}
-                          className="h-full w-full object-contain p-2"
-                        />
-                      ) : (
-                        <div className="p-4 text-center space-y-2">
-                          <QrCode className="h-10 w-10 text-slate-400 mx-auto" />
-                          <p className="text-xs font-semibold text-slate-700">
-                            Place your QR image at <code>public/images/qr/upi-qr.png</code>
-                          </p>
-                        </div>
-                      )}
-                    </div>
+                    <div className="mx-auto h-60 w-60 rounded-2xl border border-slate-200 bg-white" />
                     <p className="text-base font-extrabold text-slate-900">
                       Payable: ₹{createdOrder.total_amount.toFixed(2)}
-                    </p>
-                    <p className="text-xs text-slate-600">
-                      Scan the QR code with any UPI app and click &ldquo;I Have Paid&rdquo; below to submit for verification.
                     </p>
                   </div>
                 )}

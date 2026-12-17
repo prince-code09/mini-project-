@@ -2,6 +2,10 @@
 
 An online agricultural marketplace connecting farmers and customers through direct produce procurement, organized category storefronts, multi-warehouse inventory management, and mandi price intelligence.
 
+## Live Website
+
+- **[Visit Farm To Home](https://farm-to-home-ten.vercel.app/)**
+
 ---
 
 ## About the Project
